@@ -81,7 +81,7 @@ std::string NormalizeKey(const std::string& key) {
 }
 
 const char* const kKeys[] = {"window", "fullscreen", "resolution", "aspect", "hud", "msaa",
-                             "anisotropy", "vsync", "fpscap", "backend", "resampler", "split",
+                             "anisotropy", "ssao", "vsync", "fpscap", "backend", "resampler", "split",
                              "window2", "window2pos", "window2display", "fullscreen2", "iso",
                              "p1input", "mouseedgepan", "mouserotatespeed", "mousezoomspeed", "mouseinvertx",
                              "mouseinverty", "mouseinvertwheel", "firecodelimit", "players", "mods", "perf", "disccache", "framepacing"};
@@ -172,6 +172,14 @@ void ApplyValue(GraphicsSettings& g, const std::string& key, const std::string& 
     if (n >= 1 && n <= 16) g.anisotropy = static_cast<unsigned>(n);
     else if (ParseBool(v, b) && !b) g.anisotropy = 1;
     else Warn(key, v, "1 to 16");
+  } else if (key == "ssao") {
+    bool b = false;
+    if (v == "low" || v == "1") g.ssao = 1;
+    else if (v == "medium" || v == "2" || v == "normal") g.ssao = 2;
+    else if (v == "high" || v == "3") g.ssao = 3;
+    else if (v == "off" || v == "0" || (ParseBool(v, b) && !b)) g.ssao = 0;
+    else if (ParseBool(v, b) && b) g.ssao = 2;
+    else Warn(key, v, "off, low, medium or high");
   } else if (key == "vsync") {
     if (!ParseBool(v, g.vsync)) Warn(key, v, "on or off");
   } else if (key == "fpscap") {
@@ -677,7 +685,7 @@ bool settings_apply_live(const GraphicsSettings& b) {
     if (g.fullscreen == FullscreenMode::Off) VISetWindowSize(w, h);
     applied = true;
   }
-  if (b.hud != g.hud || b.fpsCap != g.fpsCap) applied = true;  // read every frame
+  if (b.hud != g.hud || b.fpsCap != g.fpsCap || b.ssao != g.ssao) applied = true;  // read every frame
   if (applied)
     std::fprintf(stderr, "[gfx] live: aspect %s, hud %s, render %s, window %s, fullscreen %s, vsync %s, fps cap %u, "
                          "anisotropy %u, resampler %s\n",
@@ -711,6 +719,8 @@ std::string settings_value_string(const GraphicsSettings& g, const char* rawKey)
     std::snprintf(buf, sizeof buf, "%u", g.msaa);
   } else if (key == "anisotropy") {
     std::snprintf(buf, sizeof buf, "%u", g.anisotropy);
+  } else if (key == "ssao") {
+    return g.ssao == 1 ? "low" : g.ssao == 2 ? "medium" : g.ssao == 3 ? "high" : "off";
   } else if (key == "vsync") {
     return g.vsync ? "on" : "off";
   } else if (key == "fpscap") {
@@ -826,7 +836,7 @@ const char* settings_split_name(int split) {
 namespace {
 // The names written for new lines (the README's spelling).
 const char* const kNames[] = {"window", "fullscreen", "resolution", "aspect", "hud", "msaa",
-                              "anisotropy", "vsync", "fps_cap", "backend", "resampler", "split",
+                              "anisotropy", "ssao", "vsync", "fps_cap", "backend", "resampler", "split",
                               "window2", "window2_pos", "window2_display", "fullscreen2", "iso",
                               "p1_input", "mouse_edge_pan", "mouse_rotate_speed", "mouse_zoom_speed",
                               "mouse_invert_x", "mouse_invert_y", "mouse_invert_wheel", "fire_code_limit", "players"};

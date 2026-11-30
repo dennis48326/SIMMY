@@ -251,6 +251,7 @@ the file: `--<setting> <value>` or `--<setting>=<value>`.
 | `hud` | 16:9 only: `centered` (the 4:3 UI in the middle) or `edges` (HUD pieces move out to the screen edges) | `edges` |
 | `msaa` | `1`, `2`, `4`, `8` | `1` |
 | `anisotropy` | `1` to `16` | `16` |
+| `ssao` | PC graphics mod: ambient occlusion, soft contact shadows in corners, under furniture and where objects and sims meet the floor, on the lot's 3D view only (never the menus or the HUD): `off`, `low`, `medium`, `high` | `off` |
 | `vsync` | `on`, `off` | `off` |
 | `fps_cap` | `60`, `30`, `20`, `15` | `60` |
 | `backend` | `auto`, `d3d12`, `d3d11`, `vulkan`, `opengl`, `opengles` | `auto` |
@@ -288,7 +289,7 @@ and live mode (also with two players). It has three pages: *Graphics* (every set
 or stick to move, A to choose, Left/Right to change a value, L/R or the shoulder buttons to change page,
 B to go back, Start or F1 to close). While it is open the game is paused and gets no controller input.
 These settings change at once: aspect, HUD placement, internal resolution, window size, fullscreen,
-VSync, frame-rate cap, anisotropic filtering and the scaling filter. MSAA and the graphics API are marked
+VSync, frame-rate cap, anisotropic filtering, ambient occlusion and the scaling filter. MSAA and the graphics API are marked
 "(applies after restart)". "Save to simmy.ini" writes the current settings to the `simmy.ini` that was read
 (next to `simmy.exe` unless `--config`/`SIMMY_INI` named another one), keeping its comments and any lines
 it does not know; settings still at their default are only changed where the file already sets them.

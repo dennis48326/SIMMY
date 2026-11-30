@@ -20,6 +20,8 @@
 #include <cstdlib>
 #include <cstring>
 
+extern ENgcRenderer _ngcRenderer;  // PC: the render mode (ambient occlusion)
+
 namespace {
 ELiveMode* s_liveMode = nullptr;  // DAT_80475C48
 int s_houseNumber = -1;           // DAT_80476230 the house being entered (1..16)
@@ -1419,6 +1421,10 @@ void ELiveMode::DrawMain(ERC* rc) {
       }
       ESpriteRenderMan::Instance()->DrawIntoOrderTable();
       _globals.m_house->Draw(rc);
+      // PC graphics mod: ambient occlusion over this view's lot, before the letterbox, the frame
+      // effects and the HUD (pc_ssao.cpp; ssao=off does nothing).
+      const GXRenderModeObj rm = _ngcRenderer.GetCurrentRenderMode();
+      simmy::ssao_apply_view(static_cast<float>(rm.fbWidth), static_cast<float>(rm.efbHeight));
     }
     if (CameraDirector* d = _globals.m_cameraDirector) d->Draw(rc);  // the letterbox of this view's shot
     RenderPostProcessEffects(i, rc);

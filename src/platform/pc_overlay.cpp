@@ -501,6 +501,15 @@ void GraphicsPage() {
     }
     {
       Choice c;
+      c.add("Off", "off");
+      c.add("Low", "low");
+      c.add("Medium", "medium");
+      c.add("High", "high");
+      if ((pick = ChoiceRow("Ambient occlusion (SSAO)", "", kNote, c, c.find(settings_value_string(g, "ssao")))) >= 0)
+        Pick("ssao", c.values[static_cast<size_t>(pick)]);
+    }
+    {
+      Choice c;
       c.add("Bilinear", "bilinear");
       c.add("Area (sharper)", "area");
       if ((pick = ChoiceRow("Scaling filter", "", kNote, c, c.find(settings_value_string(g, "resampler")))) >= 0)

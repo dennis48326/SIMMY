@@ -188,6 +188,7 @@ void ENgcRenderStateCache::Apply(bool skinned) {
   default: break;
   }
   if (useWideProj) GXSetProjection(wideProj, wideProj[3][2] == -1.0f ? GX_PERSPECTIVE : GX_ORTHOGRAPHIC);
+  simmy::ssao_note_projection();  // PC graphics mod: ambient occlusion (off: returns at once)
 
   if (!diff || sent.numTevStages != m_numTevStages) {
     sent.numTevStages = m_numTevStages;

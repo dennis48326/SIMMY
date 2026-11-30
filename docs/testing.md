@@ -150,6 +150,8 @@ Development only: the launcher removes all of them except `SIMMY_INI` from the g
 | `SIMMY_GFX_LOWRES_UNTIL=<frame>` | Render at scale 1 until that frame (cheap 1080p tests) |
 | `SIMMY_GFX_HIRES_SHOTS=1`, `SIMMY_GFX_LOWRES_SCALE=<f>` | Full resolution only for the frames before each shot; the scale of the other frames |
 | `SIMMY_GPU_DEBUG=1` | aurora debug logging (offscreen) |
+| `SIMMY_SSAO_DEBUG=1` / `2` / `3` | Ambient occlusion (`ssao=`, `src/platform/pc_ssao.cpp`): show the blurred occlusion / the view-space depth (bands every 4 units) / the normals rebuilt from depth instead of the picture |
+| `SIMMY_SSAO_RADIUS`, `SIMMY_SSAO_INTENSITY` | Ambient occlusion: override the quality level's radius (world units: a floor tile is 1) and strength, for tuning |
 | `SIMMY_GX_PROCESSING=thread\|inline\|drain` | aurora's GX command processing mode |
 | `SIMMY_RS_CACHE=0` | Disable the render state cache's change filtering |
 | `SIMMY_FRAME_STATS=1` | Every 300 frames: game ms, aurora end ms, GX bytes |

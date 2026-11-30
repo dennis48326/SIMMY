@@ -138,6 +138,11 @@ std::string Canonical(const std::string& key, const std::string& raw) {
     if (v == "gl") return "opengl";
     if (v == "gles") return "opengles";
     if (v == "default") return "auto";
+  } else if (key == "ssao") {
+    if (v == "1") return "low";
+    if (v == "2" || v == "normal" || isTrue()) return "medium";
+    if (v == "3") return "high";
+    if (v == "0" || isFalse()) return "off";
   } else if (key == "resampler") {
     if (v == "linear") return "bilinear";
     if (v == "box") return "area";
@@ -193,6 +198,8 @@ std::vector<Setting> MakeSettings() {
       {{"1", "Off"}, {"2", "2\xC3\x97 MSAA"}, {"4", "4\xC3\x97 MSAA"}, {"8", "8\xC3\x97 MSAA"}}, 0);
   add("anisotropy", "Texture filtering", "Keeps floors and walls crisp at an angle.", 1, false,
       {{"1", "Off"}, {"2", "2\xC3\x97"}, {"4", "4\xC3\x97"}, {"8", "8\xC3\x97"}, {"16", "16\xC3\x97 (best)"}}, 4);
+  add("ssao", "Ambient occlusion", "Soft shadows in corners, under furniture and where objects meet. Costs some GPU time.",
+      1, false, {{"off", "Off"}, {"low", "Low"}, {"medium", "Medium"}, {"high", "High"}}, 0);
   add("resampler", "Scaling filter", "How the picture is scaled to the window: smooth, or sharp when rendering above it.",
       1, false, {{"bilinear", "Smooth"}, {"area", "Sharp"}}, 0);
 #ifdef _WIN32

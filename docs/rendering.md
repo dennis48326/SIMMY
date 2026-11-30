@@ -83,6 +83,38 @@ is pinned by `SIMMY_AURORA_TAG` in [`CMakeLists.txt`](../CMakeLists.txt).
 | Sim models | [`esim.cpp`](../src/game/esim.cpp) `initModel` | A player's sim reuses the composited model of the last house (`ReadModelFromCache` / `TransferModelToCache`, dropped at the main menu: `DeletePlayerCachedModel`); service NPCs draw their record's own model (`ServiceNpcOrderTableCallback`); a costume change flushes queued data-manager work and costume models (`UpdateSkinChange`) |
 | Animation | [`e_animcontroller.cpp`](../src/engine/e_animcontroller.cpp), [`e_rmodel.cpp`](../src/engine/e_rmodel.cpp) | Layered and phase-locked tracks (`Layer`, `SetTrackPhaseLock`, `GetSlavePos`), procedural tracks (head turning), `ERModel::DrawHierarchical`. A sim's bound sphere (its lighting and sort point) is the pose's `CalcVisibilitySphere` (802EFFCC: the skeleton's sphere moved towards each animated track's root and radius by the track's intensity, `EBoundSphere::Combine` 8035A034 for layered tracks) and its bounds the box around it; once the controller has matrices, culling tests the box around the posed joints (`ESim::VisibilityTest` 800341E8, `CalcTightBoundBox` 802EA53C, `CalcNodePos` 802F0428). Vehicles (carpool, bus) take their bounds from the pose too and their shadow follows the car body (`ISimsObjectModel::Update`, `EIStaticModel::SlamOrient` 8022BFF8). Skeletons stay cached after their last reference (`ECharacterManager::CanCache` 8032333C). The release build discards animation events (`AddEventRange`, see porting-audit.md) |
 
+## Ambient occlusion: a PC graphics mod ([`pc_ssao.cpp`](../src/platform/pc_ssao.cpp))
+
+`ssao=off|low|medium|high` (simmy.ini, F1 menu, SimmyLauncher; off by default) darkens corners, the
+floor under furniture and where sims and objects stand, which the GameCube never had.
+
+- **Where:** `ELiveMode::DrawMain`, once per player view, right after `_globals.m_house->Draw`. That is
+  before the letterbox, bloom and motion blur and the HUD, so the 2D interface is never darkened. Each
+  co-op view gets its own pass, inside its own viewport. Create-a-Sim and the neighbourhood map are not
+  covered.
+- **The view's camera:** `ENgcRenderStateCache::Apply` calls `ssao_note_projection` after it sends a
+  projection. That records the last perspective GX projection (`GXGetProjectionv`) and viewport
+  (`GXGetViewportv`, logical EFB units, scaled by the render mode's `fbWidth`x`efbHeight` to the EFB's
+  pixels).
+- **GPU steps, all through aurora's public pass API:**
+  1. `resolve_pass` takes an R32Float snapshot of the EFB depth (single-sample, also with MSAA).
+  2. An encoder task computes the occlusion into an R8 texture of the slot's own: half the view's size
+     at low and medium (10 and 16 samples), full size at high (20 samples).
+  3. A custom draw in the EFB pass multiplies the colour by the occlusion. It uses a 4x4 depth-aware
+     blur and leaves alpha and any other attachment alone.
+- **The estimate:** scalable ambient obscurance (McGuire et al. 2012), from view-space positions rebuilt
+  from the depth.
+  - Aurora stores reversed Z, `1 - zfar + ndc * (zfar - znear)` with `ndc = A + B / z`, where A and B
+    are the projection's `m22` and `m23`.
+  - Normals come from the nearer-side neighbours, so they don't smear across edges.
+  - The spiral is rotated per texel from a 4x4 pattern, which the blur averages out.
+  - The result never goes below 0.3, so deep creases stay readable.
+  - Radius in world units (a floor tile is 1): 0.3 / 0.35 / 0.4.
+- **Rendering only:** no game state is read or written, so the determinism hash and network play are
+  the same with it on or off. With `off` the hooks return at once.
+- **Testing:** `SIMMY_SSAO_DEBUG`, `SIMMY_SSAO_RADIUS` and `SIMMY_SSAO_INTENSITY` ([testing.md](testing.md)).
+  Switch it on in a test with `SIMMY_GFX_SSAO=medium` or `SIMMY_OVERLAY_TEST=<frame>:set:ssao=medium`.
+
 ## Gotchas and invariants
 
 - **aurora reads GX array data by pointer later** (its GX processing runs after the game's calls). Do not

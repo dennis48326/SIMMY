@@ -30,6 +30,9 @@ struct GraphicsSettings {
   HudMode hud = HudMode::Edges;  // widescreen: d-pad menu and needs to the screen edges
   unsigned msaa = 1;          // 1, 2, 4, 8
   unsigned anisotropy = 16;   // 1..16 (aurora's default: 16)
+  // PC graphics mod: ambient occlusion (pc_ssao.cpp): 0 off (default, the GameCube's look), 1 low,
+  // 2 medium, 3 high. Changes at once.
+  int ssao = 0;
   bool vsync = false;         // as before: off (the game paces itself to 60 Hz)
   unsigned fpsCap = 60;       // 60, 30, 20 or 15: whole numbers of 60 Hz retraces per frame
   int backend = 0;            // AuroraBackend (BACKEND_AUTO)

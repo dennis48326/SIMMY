@@ -57,6 +57,11 @@
 ; Anisotropic texture filtering: 1 (off) to 16.
 ;anisotropy = 16
 
+; PC graphics mod: screen-space ambient occlusion, soft shadows in corners, under furniture and where
+; objects meet, on the lot's 3D view (not the menus or the HUD): off (the GameCube's look), low,
+; medium or high (high costs the most GPU time). Changes at once in the F1 menu.
+;ssao = off
+
 ; Wait for the display's refresh: on | off.
 ;vsync = off
 

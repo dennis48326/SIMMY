@@ -191,6 +191,11 @@ void split_default_frame_size(unsigned& width, unsigned& height);
 // Each frame live mode draws: true while the two halves are drawn (the frame then fills the window and
 // split_screen_aspect is its real aspect), false otherwise (4:3, fitted).
 void split_screen_frame(bool split);
+// PC graphics mod: ambient occlusion (pc_ssao.cpp, ssao= in simmy.ini). The render state cache notes each
+// perspective projection it sends; live mode applies the occlusion to a player's view once its lot is
+// drawn (logical EFB size, e.g. the render mode's 640x480).
+void ssao_note_projection();
+void ssao_apply_view(float logicalWidth, float logicalHeight);
 float split_screen_aspect();
 void split_screen_end_frame();  // called by platform_frame_tick
 // split=windows: ELiveMode::InitPlayerXWindow says whose half is drawn next (split_screen_aspect is
